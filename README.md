@@ -1,29 +1,61 @@
+
 # Escrow Studio
 
-A Sepolia-only escrow dashboard built with Next.js, TypeScript, Tailwind CSS, viem and Lucide React. Paste a compatible escrow contract address to load its participants, balance, deadline and state. Until an address is loaded, the dashboard shows Unknown.
+A dashboard for exploring Ethereum Sepolia escrow contracts. Load a contract address to see its participants, balance, deadline and status, then connect MetaMask to view the actions available to your wallet.
 
-## Deploy to Vercel
+Built with Next.js, TypeScript, Tailwind CSS, viem and Lucide React. This project uses the Sepolia test network.
 
-1. Put the **contents of this folder** in a GitHub repository. `package.json` should be at the repository root.
-2. In Vercel, choose **Add New → Project**, import that repository and select **Next.js** as the framework if it is not detected automatically.
-3. Leave the root directory as `.` when `package.json` is at the repository root. If this folder is inside a larger repository, select `escrow-studio-vercel` as the root directory.
-4. Choose **Deploy**. The default build and install commands are sufficient.
-5. Open the deployment URL. Go to Dashboard, paste a compatible Sepolia escrow address and select **Load escrow**.
+## Try the demo
 
-No environment variables are required for the default public Sepolia RPC. Optionally set `NEXT_PUBLIC_SEPOLIA_RPC_URL` in Vercel project settings to another browser-accessible Sepolia RPC endpoint, then redeploy. Values starting with `NEXT_PUBLIC_` are visible in the browser.
+1. Open the dashboard.
+2. Paste the example escrow address below into **Load an escrow**.
+3. Select **Load escrow** to read its current on-chain details.
+4. Visit **Disputes** or **Activity** to explore the selected escrow.
 
-The Solidity file in `contracts/Escrow.sol` is included for reference. This website connects to an already deployed escrow. Deploying the website does not deploy a new Solidity contract.
+**Example Sepolia escrow**
+
+`0xA3c6ead35cB470c390DF5A538225D500289949f1`
+
+[View the contract on Sepolia Etherscan](https://sepolia.etherscan.io/address/0xA3c6ead35cB470c390DF5A538225D500289949f1#code)
+
+The dashboard starts empty and displays **Unknown** until you load a contract. You can load another Sepolia deployment that implements the same interface as `lib/contract/abi.ts`. Other escrow designs may use different functions or states and are not supported automatically.
+
+Public details can be viewed without a wallet. Transaction controls appear only for the assigned participant when the contract state permits the action. The example contract’s state can change, so available actions may vary.
+
+If MetaMask displays a warning, stop and do not approve a transaction. The dashboard’s public details remain available without connecting a wallet.
+
+## Features
+
+- **Dashboard** — Read the buyer, seller, arbiter, fee recipient, balance, original deposit, deadline, fee and state from the selected contract.
+- **Wallet connection** — Connect MetaMask and switch to Sepolia for available transactions.
+- **Disputes** — View the current dispute and, when applicable, choose an outcome as the arbiter.
+- **Activity** — Browse indexed contract events with transaction links and timestamps.
+- **Transaction feedback** — Review an action before opening MetaMask, then follow its pending and confirmation status.
+- **Responsive layout** — Navigate the interface on desktop and mobile.
+
+## Escrow lifecycle
+
+| State | What can happen |
+| --- | --- |
+| Funded | The buyer can release payment. At or after the deadline, the buyer can request a refund. Before the deadline, the buyer or seller can raise a dispute. |
+| Disputed | The arbiter can resolve the dispute for the buyer or seller. |
+| Completed | The seller has been paid, with the configured fee deducted. |
+| Refunded | The escrow amount has been returned to the buyer. |
+
+Fees are expressed in basis points. For example, `200` basis points equals `2%`. The contract determines whether a transaction can succeed.
 
 ## Run locally
 
-Use Node.js 24 and run these commands from this folder.
+Install Node.js 24, then open a terminal in the project folder.
 
 ```powershell
 npm.cmd ci
 npm.cmd run dev
 ```
 
-Open http://localhost:3000. On macOS or Linux use `npm` instead of `npm.cmd`.
+Visit [http://localhost:3000](http://localhost:3000). On macOS or Linux, use `npm` in place of `npm.cmd`.
+
+To run the checks
 
 ```powershell
 npm.cmd run typecheck
@@ -31,24 +63,31 @@ npm.cmd test
 npm.cmd run build
 ```
 
-## How to use it
+## Deploy to Vercel
 
-- Load a Sepolia escrow using the dashboard picker. The contract must implement the same functions and events as `lib/contract/abi.ts`.
-- Connect MetaMask and switch to Sepolia to see actions available to the assigned participant.
-- The buyer can release a funded escrow or request a refund after its deadline. The buyer or seller can raise a dispute before the deadline. The arbiter can resolve an active dispute.
-- Activity uses the public Sepolia Blockscout event index. The index may take time to show new events.
-- Select **Clear** to return to the empty dashboard.
+1. Push this project to a GitHub repository.
+2. In Vercel, choose **Add New → Project** and import the repository.
+3. Select **Next.js** as the framework if needed. Set the root directory to the folder containing `package.json` and `app/`.
+4. Choose **Deploy**. The default install and build commands are sufficient.
 
-## Project layout
+The app uses a public Sepolia RPC by default. To use another browser-accessible Sepolia endpoint, set `NEXT_PUBLIC_SEPOLIA_RPC_URL` in the project environment settings and redeploy. Variables prefixed with `NEXT_PUBLIC_` are visible to the browser.
 
-- `app/` contains the pages and the activity API route.
-- `components/` contains the dashboard, address picker, wallet connection and transaction views.
-- `lib/contract/abi.ts` contains the verified ABI for the original Sepolia deployment.
-- `lib/contract/read.ts` reads the selected contract.
-- `lib/contract/lifecycle.ts` describes which actions are available for each role and state.
-- `tests/` contains lifecycle tests.
-- `contracts/` contains the supplied Solidity source.
+Deploying the website does not deploy a Solidity contract. Load an existing compatible deployment in the dashboard.
 
-The production build and lifecycle tests were checked locally. Signed transactions still need to be tested with the assigned Sepolia wallets.
+## Project structure
 
-Deployment reference: [Next.js on Vercel](https://vercel.com/docs/frameworks/full-stack/nextjs).
+```text
+app/                 Pages and activity API route
+components/          Dashboard, wallet, disputes and transaction views
+contracts/           Solidity source for the escrow design
+lib/contract/        ABI, Sepolia client, reads and lifecycle rules
+tests/               Lifecycle tests
+```
+
+The dashboard reads a consistent snapshot from one Sepolia block. The activity page uses the public Blockscout event index, which may take time to reflect new events.
+
+## Project status
+
+The production build, TypeScript checks and lifecycle tests have passed locally. Signed transactions still need end-to-end testing with the assigned Sepolia wallets.
+
+[GitHub repository](https://github.com/samaily/Escrow-Dapp) · [Next.js on Vercel](https://vercel.com/docs/frameworks/full-stack/nextjs)
